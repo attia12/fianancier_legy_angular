@@ -1,0 +1,348 @@
+<div class="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+    <div class="flex items-center space-x-3">
+        <div class="p-2 bg-blue-500 rounded-lg">
+            <mat-icon class="text-white">trending_up</mat-icon>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">{{ data.name }}</h2>
+            <p class="text-sm text-gray-600">Détails du type d'investissement</p>
+        </div>
+    </div>
+    <button
+        mat-icon-button
+        (click)="onClose()"
+        class="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors duration-200">
+        <mat-icon>close</mat-icon>
+    </button>
+</div>
+
+<!-- Modal Content -->
+<div class="p-6 max-h-[70vh] overflow-y-auto" [formGroup]="editForm">
+    <!-- Basic Information Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex items-center mb-4">
+            <mat-icon class="text-blue-500 mr-2">info</mat-icon>
+            <h3 class="text-lg font-semibold text-gray-800">Informations générales</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-500">Type d'investissement</label>
+                @if (isEditMode()) {
+                    <input
+                        matInput
+                        [formControl]="editForm.get('name')"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                } @else {
+                    <div class="text-gray-800 font-medium">{{ data.name }}</div>
+                }
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-500">Processeur</label>
+                @if (isEditMode()) {
+                    <input
+                        matInput
+                        [formControl]="editForm.get('processorClassName')"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        placeholder="Nom de la classe du processeur">
+                } @else {
+                    <div class="text-gray-800">
+                        @if (data.processorClassName) {
+                            <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+                    {{ data.processorClassName }}
+                </span>
+                        } @else {
+                            <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-sm">
+                    Non défini
+                </span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-500">Nombre de champs</label>
+                <div class="flex items-center">
+              <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                {{ fieldsCount() }} champs
+              </span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-gray-500">Formules dérivées</label>
+                <div class="flex items-center">
+              <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
+                {{ derivedFormulasCount() }} formules
+              </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fields Configuration Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center">
+                <mat-icon class="text-green-500 mr-2">settings</mat-icon>
+                <h3 class="text-lg font-semibold text-gray-800">Configuration des champs</h3>
+            </div>
+            @if (isEditMode()) {
+                <button
+                    mat-icon-button
+                    (click)="addField()"
+                    class="text-green-500 hover:text-green-700 hover:bg-green-50 rounded-full transition-colors duration-200"
+                    title="Ajouter un champ">
+                    <mat-icon>add</mat-icon>
+                </button>
+            }
+        </div>
+
+        @if (isEditMode()) {
+            <!-- Edit Mode for Fields -->
+            <div class="space-y-4">
+            @for (fieldControl of fieldsFormArray.controls; track $index) {
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroup]="fieldControl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-medium text-gray-800">Champ {{ $index + 1 }}</h4>
+                        <button
+                            mat-icon-button
+                            (click)="removeField($index)"
+                            class="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full transition-colors duration-200"
+                            title="Supprimer ce champ">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Clé</label>
+                            <input
+                                matInput
+                                formControlName="key"
+                                placeholder="field_key"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Label</label>
+                            <input
+                                matInput
+                                formControlName="label"
+                                placeholder="Nom du champ"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Type</label>
+                            <mat-select formControlName="type" class="w-full mt-1">
+                                @for (type of fieldTypes; track type.value) {
+                                    <mat-option [value]="type.value">{{ type.label }}</mat-option>
+                                }
+                            </mat-select>
+                        </div>
+                        <div class="flex items-center mt-6">
+                            <mat-checkbox formControlName="required">
+                                Champ requis
+                            </mat-checkbox>
+                        </div>
+                    </div>
+                </div>
+            }
+
+                @if (fieldsFormArray.length === 0) {
+                    <div class="text-center py-4 text-gray-500">
+                        Aucun champ configuré. Cliquez sur + pour ajouter un champ.
+                    </div>
+                }
+            </div>
+        } @else {
+            <!-- View Mode for Fields -->
+            @if (fieldsCount() > 0) {
+                <div class="space-y-4">
+                    @for (field of fieldsEntries(); track field.key) {
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center space-x-2">
+                                    <mat-icon class="text-gray-400 text-sm">label</mat-icon>
+                                    <h4 class="font-medium text-gray-800">{{ field.value.label }}</h4>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    @if (field.value.required) {
+                                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">
+                                        Requis
+                                    </span>
+                                    }
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">
+                                    {{ getFieldTypeLabel(field.value.type) }}
+                                </span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Clé:</span>
+                                    <div class="font-mono bg-gray-50 px-2 py-1 rounded text-gray-800 mt-1">
+                                        {{ field.key }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Type:</span>
+                                    <div class="text-gray-800 mt-1">{{ field.value.type }}</div>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Statut:</span>
+                                    <div class="mt-1">
+                                        @if (field.value.required) {
+                                            <span class="text-red-600 font-medium">Obligatoire</span>
+                                        } @else {
+                                            <span class="text-green-600 font-medium">Optionnel</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <div class="text-center py-8">
+                    <mat-icon class="text-gray-300 text-6xl mb-4">folder_open</mat-icon>
+                    <p class="text-gray-500">Aucun champ configuré</p>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Derived Formulas Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center">
+                <mat-icon class="text-purple-500 mr-2">functions</mat-icon>
+                <h3 class="text-lg font-semibold text-gray-800">Formules dérivées</h3>
+            </div>
+            @if (isEditMode()) {
+                <button
+                    mat-icon-button
+                    (click)="addFormula()"
+                    class="text-purple-500 hover:text-purple-700 hover:bg-purple-50 rounded-full transition-colors duration-200"
+                    title="Ajouter une formule">
+                    <mat-icon>add</mat-icon>
+                </button>
+            }
+        </div>
+
+        @if (isEditMode()) {
+            <!-- Edit Mode for Formulas -->
+            <div class="space-y-4">
+            @for (formulaControl of derivedFormulasFormArray.controls; track $index) {
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" [formGroup]="formulaControl">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-medium text-gray-800">Formule {{ $index + 1 }}</h4>
+                        <button
+                            mat-icon-button
+                            (click)="removeFormula($index)"
+                            class="text-red-500 hover:text-red-700 hover:bg-red-50 rounded-full transition-colors duration-200"
+                            title="Supprimer cette formule">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Nom de la formule</label>
+                            <input
+                                matInput
+                                formControlName="key"
+                                placeholder="formula_name"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-1">
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Formule</label>
+                            <textarea
+                                matInput
+                                formControlName="formula"
+                                placeholder="Entrez la formule..."
+                                rows="3"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mt-1 resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+            }
+
+                @if (derivedFormulasFormArray.length === 0) {
+                    <div class="text-center py-4 text-gray-500">
+                        Aucune formule configurée. Cliquez sur + pour ajouter une formule.
+                    </div>
+                }
+            </div>
+        } @else {
+            <!-- View Mode for Formulas -->
+            @if (data.derivedFieldFormulas && derivedFormulasCount() > 0) {
+                <div class="space-y-4">
+                    @for (formula of derivedFormulasEntries(); track formula.key) {
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center mb-2">
+                                <mat-icon class="text-purple-400 text-sm mr-2">calculate</mat-icon>
+                                <h4 class="font-medium text-gray-800">{{ formula.key }}</h4>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-md p-3">
+                                <code class="text-sm text-gray-800 font-mono">{{ formula.value }}</code>
+                            </div>
+                        </div>
+                    }
+                </div>
+            } @else {
+                <div class="text-center py-8">
+                    <mat-icon class="text-gray-300 text-6xl mb-4">functions</mat-icon>
+                    <p class="text-gray-500">Aucune formule configurée</p>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Modal Actions -->
+<div class="flex justify-end items-center p-6 border-t border-gray-200 bg-gray-50">
+    <div class="flex space-x-3">
+        @if (isEditMode()) {
+            <button
+                mat-button
+                (click)="onCancel()"
+                class="px-6 py-2 text-gray-600 hover:text-gray-800 transition-colors duration-200">
+                Annuler
+            </button>
+            <button
+                mat-raised-button
+                color="warn"
+                (click)="onDelete()"
+                class="px-6 py-2 bg-red-500 text-white hover:bg-red-600 transition-colors duration-200">
+                <mat-icon class="mr-2">delete</mat-icon>
+                Supprimer
+            </button>
+            <button
+                mat-raised-button
+                color="primary"
+                (click)="onSave()"
+                [disabled]="!editForm.valid"
+                class="px-6 py-2 bg-blue-500 text-white hover:bg-blue-600 transition-colors duration-200">
+                <mat-icon class="mr-2">save</mat-icon>
+                Sauvegarder
+            </button>
+        } @else {
+            <button
+                mat-button
+                (click)="onClose()"
+                class="px-6 py-2 text-gray-600 hover:text-gray-800 transition-colors duration-200">
+                Fermer
+            </button>
+            <button
+                mat-raised-button
+                color="primary"
+                (click)="onEdit()"
+                class="px-6 py-2 bg-blue-500 text-white hover:bg-blue-600 transition-colors duration-200">
+                <mat-icon class="mr-2">edit</mat-icon>
+                Modifier
+            </button>
+        }
+    </div>
+</div>

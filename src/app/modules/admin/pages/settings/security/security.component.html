@@ -1,0 +1,256 @@
+<div class="w-full max-w-3xl">
+    <!-- Form -->
+    <form [formGroup]="securityForm">
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">Change your password</div>
+            <div class="text-secondary">
+                You can only change your password twice within 24 hours!
+            </div>
+        </div>
+        <div class="mt-8 grid w-full gap-6 sm:grid-cols-4">
+            <!-- Current password -->
+            <div class="sm:col-span-4">
+                <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+                    <mat-label>Current password</mat-label>
+                    <mat-icon
+                        class="icon-size-5"
+                        [svgIcon]="'heroicons_solid:key'"
+                        matPrefix
+                    ></mat-icon>
+                    <input
+                        [formControlName]="'currentPassword'"
+                        type="password"
+                        matInput
+                        autocomplete="current-password"
+                    />
+                    <mat-error *ngIf="securityForm.get('currentPassword')?.hasError('required')">
+                        Current password is required
+                    </mat-error>
+                    <mat-error *ngIf="securityForm.get('currentPassword')?.hasError('minlength')">
+                        Password must be at least 8 characters long
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Current password strength indicator -->
+                <div *ngIf="currentPasswordStrength > 0" class="mt-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-secondary">Current password strength:</span>
+                        <div class="flex gap-1">
+                            <div
+                                *ngFor="let i of [1,2,3,4,5]"
+                                class="w-4 h-1 rounded-full"
+                                [ngClass]="{
+                                    'bg-red-500': i <= currentPasswordStrength && currentPasswordStrength <= 2,
+                                    'bg-yellow-500': i <= currentPasswordStrength && currentPasswordStrength === 3,
+                                    'bg-green-500': i <= currentPasswordStrength && currentPasswordStrength >= 4,
+                                    'bg-gray-300': i > currentPasswordStrength
+                                }"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New password -->
+            <div class="sm:col-span-4">
+                <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+                    <mat-label>New password</mat-label>
+                    <mat-icon
+                        class="icon-size-5"
+                        [svgIcon]="'heroicons_solid:key'"
+                        matPrefix
+                    ></mat-icon>
+                    <input
+                        [formControlName]="'newPassword'"
+                        type="password"
+                        matInput
+                        autocomplete="new-password"
+                    />
+                    <!-- Show validation errors -->
+                    <mat-error *ngIf="hasPasswordErrors()">
+                        <div *ngFor="let error of getPasswordValidationErrors()">
+                            {{ error }}
+                        </div>
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Password strength indicator -->
+                <div *ngIf="securityForm.get('newPassword')?.value" class="mt-2">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-sm text-secondary">Password strength:</span>
+                        <span
+                            class="text-sm font-medium"
+                            [style.color]="passwordStrengthColor"
+                        >
+                            {{ passwordStrengthText }}
+                        </span>
+                    </div>
+
+                    <!-- Strength bars -->
+                    <div class="flex gap-1 mb-2">
+                        <div
+                            *ngFor="let i of [1,2,3,4,5]"
+                            class="flex-1 h-2 rounded-full transition-all duration-300"
+                            [ngClass]="{
+                                'bg-red-500': i <= newPasswordStrength && newPasswordStrength <= 2,
+                                'bg-yellow-500': i <= newPasswordStrength && newPasswordStrength === 3,
+                                'bg-green-500': i <= newPasswordStrength && newPasswordStrength >= 4,
+                                'bg-gray-300': i > newPasswordStrength
+                            }"
+                        ></div>
+                    </div>
+
+                    <!-- Password requirements checklist -->
+                    <div class="text-sm space-y-1">
+                        <div class="flex items-center gap-2">
+                            <mat-icon
+                                [svgIcon]="securityForm.get('newPassword')?.value?.length >= 8 ? 'heroicons_solid:check' : 'heroicons_solid:x-mark'"
+                                [class]="securityForm.get('newPassword')?.value?.length >= 8 ? 'text-green-500' : 'text-red-500'"
+                                class="icon-size-4"
+                            ></mat-icon>
+                            <span [class]="securityForm.get('newPassword')?.value?.length >= 8 ? 'text-green-700' : 'text-red-700'">
+                                At least 8 characters
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <mat-icon
+                                [svgIcon]="hasUppercase(securityForm.get('newPassword')?.value) ? 'heroicons_solid:check' : 'heroicons_solid:x-mark'"
+                                [class]="hasUppercase(securityForm.get('newPassword')?.value) ? 'text-green-500' : 'text-red-500'"
+                                class="icon-size-4"
+                            ></mat-icon>
+                            <span [class]="hasUppercase(securityForm.get('newPassword')?.value) ? 'text-green-700' : 'text-red-700'">
+            One uppercase letter
+        </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <mat-icon
+                                [svgIcon]="hasLowercase(securityForm.get('newPassword')?.value) ? 'heroicons_solid:check' : 'heroicons_solid:x-mark'"
+                                [class]="hasLowercase(securityForm.get('newPassword')?.value) ? 'text-green-500' : 'text-red-500'"
+                                class="icon-size-4"
+                            ></mat-icon>
+                            <span [class]="hasLowercase(securityForm.get('newPassword')?.value) ? 'text-green-700' : 'text-red-700'">
+            One lowercase letter
+        </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <mat-icon
+                                [svgIcon]="hasNumber(securityForm.get('newPassword')?.value) ? 'heroicons_solid:check' : 'heroicons_solid:x-mark'"
+                                [class]="hasNumber(securityForm.get('newPassword')?.value) ? 'text-green-500' : 'text-red-500'"
+                                class="icon-size-4"
+                            ></mat-icon>
+                            <span [class]="hasNumber(securityForm.get('newPassword')?.value) ? 'text-green-700' : 'text-red-700'">
+            One number
+        </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <mat-icon
+                                [svgIcon]="hasSpecialChar(securityForm.get('newPassword')?.value) ? 'heroicons_solid:check' : 'heroicons_solid:x-mark'"
+                                [class]="hasSpecialChar(securityForm.get('newPassword')?.value) ? 'text-green-500' : 'text-red-500'"
+                                class="icon-size-4"
+                            ></mat-icon>
+                            <span [class]="hasSpecialChar(securityForm.get('newPassword')?.value) ? 'text-green-700' : 'text-red-700'">
+            One special character
+        </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- General hint -->
+                <div class="text-hint mt-1 text-md" *ngIf="!securityForm.get('newPassword')?.value">
+                    Minimum 8 characters. Must include numbers, letters and special characters.
+                </div>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-10 border-t"></div>
+
+        <!-- Section -->
+        <div class="w-full">
+            <div class="text-xl">Security preferences</div>
+            <div class="text-secondary">
+                Keep your account more secure with following preferences.
+            </div>
+        </div>
+        <div class="mt-8 grid w-full gap-6 sm:grid-cols-4">
+            <!-- 2-step auth -->
+            <div class="flex items-center justify-between sm:col-span-4">
+                <div
+                    class="flex-auto cursor-pointer"
+                    (click)="twoStepToggle.toggle()"
+                >
+                    <div class="font-medium leading-6">
+                        Enable 2-step authentication
+                    </div>
+                    <div class="text-secondary text-md">
+                        Protects you against password theft by requesting an
+                        authentication code via SMS on every login.
+                    </div>
+                </div>
+                <mat-slide-toggle
+                    class="ml-4"
+                    [color]="'primary'"
+                    [formControlName]="'twoStep'"
+                    #twoStepToggle
+                >
+                </mat-slide-toggle>
+            </div>
+            <!-- Ask to change password -->
+            <div class="flex items-center justify-between sm:col-span-4">
+                <div
+                    class="flex-auto cursor-pointer"
+                    (click)="askPasswordChangeToggle.toggle()"
+                >
+                    <div class="font-medium leading-6">
+                        Ask to change password on every 6 months
+                    </div>
+                    <div class="text-secondary text-md">
+                        A simple but an effective way to be protected against
+                        data leaks and password theft.
+                    </div>
+                </div>
+                <mat-slide-toggle
+                    class="ml-4"
+                    [color]="'primary'"
+                    [formControlName]="'askPasswordChange'"
+                    #askPasswordChangeToggle
+                >
+                </mat-slide-toggle>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="my-10 border-t"></div>
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end">
+            <button
+                mat-stroked-button
+                type="button"
+                (click)="onCancel()"
+                [disabled]="isLoading"
+            >
+                Cancel
+            </button>
+            <button
+                class="ml-4"
+                mat-flat-button
+                type="button"
+                [color]="'primary'"
+                [disabled]="!isFormValid() || isLoading"
+                (click)="onSave()"
+            >
+                @if (!isLoading) {
+                    <span>Save</span>
+                }
+                @if (isLoading) {
+                    <mat-progress-spinner
+                        [diameter]="20"
+                        [mode]="'indeterminate'"
+                    ></mat-progress-spinner>
+                }
+            </button>
+        </div>
+    </form>
+</div>

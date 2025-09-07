@@ -1,0 +1,180 @@
+<div class="h-full bg-gradient-to-br from-blue-50 via-white to-purple-50 p-2 overflow-y-auto">
+    <div class="max-w-full mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-lg mb-4 overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl font-bold text-white mb-1">Détails de l'investisseur</h1>
+                        <div class="flex items-center text-blue-100">
+                            <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-xs">{{ data.date | date: 'fullDate':'' }}</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur-sm rounded-lg p-2">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Left Column - reduce padding -->
+            <div class="lg:col-span-1 space-y-4">
+                <!-- Reference Card - smaller -->
+                <div class="bg-white rounded-lg shadow-md p-4 border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 rounded-lg p-2 mr-3">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Référence</h3>
+                    </div>
+                    <p class="text-gray-600 font-mono text-sm bg-gray-50 rounded-lg p-3">
+                        {{ data.ref }}
+                    </p>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="bg-white rounded-lg shadow-md p-4 border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-green-100 rounded-lg p-2 mr-3">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Informations</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500 mb-1 block">Nom</label>
+                            <p class="text-gray-800 font-medium">{{ data.investorName }}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500 mb-1 block">Email</label>
+                            <div class="flex items-center">
+                                <svg class="w-4 h-4 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <p class="text-gray-800">{{ data.email }}</p>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500 mb-1 block">Type d'investissement</label>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                    {{ data.typeId }}
+                  </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Financial Data -->
+            <div class="lg:col-span-2 space-y-4">
+                <!-- Financial Overview - smaller -->
+                <div class="bg-white rounded-lg shadow-md p-4 border border-gray-100">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-purple-100 rounded-lg p-2 mr-3">
+                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Données Financières</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-green-600 font-medium">Montant</span>
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <p class="text-2xl font-bold text-green-800">
+                                {{ data.amount | number:'1.0-0' }} €
+                            </p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-orange-600 font-medium">Expected ROI</span>
+                                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                                </svg>
+                            </div>
+                            <p class="text-2xl font-bold text-orange-800">
+                                {{ data.derivedFields?.expectedReturn || '—' }}
+                            </p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-blue-600 font-medium">Parts</span>
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+                                </svg>
+                            </div>
+                            <p class="text-2xl font-bold text-blue-800">
+                                {{ data.derivedFields?.ownershipPercentage || '—' }}%
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Fields -->
+                <div *ngIf="data.fieldValues" class="bg-white rounded-lg shadow-md p-4 border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-yellow-100 rounded-lg p-2 mr-3">
+                            <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Champs personnalisés</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div *ngFor="let key of getFieldKeys()" class="bg-gray-50 rounded-lg p-4">
+                            <label class="text-sm font-medium text-gray-500 mb-1 block">
+                                {{ key }}
+                            </label>
+                            <p class="text-gray-800 font-medium">{{ data.fieldValues![key] }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div *ngIf="data.description" class="bg-white rounded-lg shadow-md p-4 border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-indigo-100 rounded-lg p-2 mr-3">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Description</h3>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <p class="text-gray-700 leading-relaxed">{{ data.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="mt-4 flex justify-center space-x-3">
+            <button
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors duration-200 shadow-md"
+                (click)="onEdit()">
+                Modifier
+            </button>
+            <button
+                class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors duration-200"
+                (click)="onPrint()">
+                Imprimer
+            </button>
+        </div>
+    </div>
+</div>

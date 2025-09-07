@@ -1,0 +1,127 @@
+<div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-auto">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-violet-500 to-purple-600 px-8 py-6 rounded-t-2xl">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-white/20 rounded-lg">
+                    <mat-icon class="text-white">settings</mat-icon>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-white">Configuration des Coûts</h2>
+                    <p class="text-violet-100 text-sm">Paramètres de livraison et paiement</p>
+                </div>
+            </div>
+            <button
+                mat-icon-button
+                (click)="closeModal()"
+                class="text-white hover:bg-white/20 rounded-full transition-colors">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="p-8">
+        <form [formGroup]="configForm" class="space-y-6">
+            <!-- Bonus Section -->
+            <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+                <div class="flex items-center space-x-2 mb-4">
+                    <mat-icon class="text-green-600">monetization_on</mat-icon>
+                    <h3 class="text-lg font-semibold text-green-800">Système de Bonus</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Montant du Bonus (€)</mat-label>
+                        <input matInput type="number" formControlName="bonusAmount" step="0.01">
+                        <mat-icon matSuffix>euro</mat-icon>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Seuil pour Bonus</mat-label>
+                        <input matInput type="number" formControlName="bonusThreshold">
+                        <mat-icon matSuffix>flag</mat-icon>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Penalties Section -->
+            <div class="bg-gradient-to-r from-red-50 to-rose-50 p-6 rounded-xl border border-red-200">
+                <div class="flex items-center space-x-2 mb-4">
+                    <mat-icon class="text-red-600">remove_circle</mat-icon>
+                    <h3 class="text-lg font-semibold text-red-800">Pénalités</h3>
+                </div>
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Pénalité par Refus (€)</mat-label>
+                    <input matInput type="number" formControlName="penaltyPerRefusal" step="0.01">
+                    <mat-icon matSuffix>euro</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <!-- Delivery Fees Section -->
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
+                <div class="flex items-center space-x-2 mb-4">
+                    <mat-icon class="text-blue-600">delivery_dining</mat-icon>
+                    <h3 class="text-lg font-semibold text-blue-800">Frais de Livraison</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Frais de Base (€)</mat-label>
+                        <input matInput type="number" formControlName="baseDeliveryFee" step="0.01">
+                        <mat-icon matSuffix>euro</mat-icon>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Frais Météo (€)</mat-label>
+                        <input matInput type="number" formControlName="weatherFee" step="0.01">
+                        <mat-icon matSuffix>cloud</mat-icon>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Distance Costs Section -->
+            <div class="bg-gradient-to-r from-yellow-50 to-amber-50 p-6 rounded-xl border border-yellow-200">
+                <div class="flex items-center space-x-2 mb-4">
+                    <mat-icon class="text-yellow-600">route</mat-icon>
+                    <h3 class="text-lg font-semibold text-yellow-800">Coûts par Distance</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Coût Livreur par Km (€)</mat-label>
+                        <input matInput type="number" formControlName="driverCostPerKm" step="0.01">
+                        <mat-icon matSuffix>directions_car</mat-icon>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-full">
+                        <mat-label>Coût Client par Km (€)</mat-label>
+                        <input matInput type="number" formControlName="clientCostPerKm" step="0.01">
+                        <mat-icon matSuffix>person</mat-icon>
+                    </mat-form-field>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-50 px-8 py-6 rounded-b-2xl flex justify-between items-center">
+        <div class="flex items-center space-x-2 text-gray-600">
+            <mat-icon class="text-sm">info</mat-icon>
+            <span class="text-sm">Les modifications prendront effet immédiatement</span>
+        </div>
+        <div class="flex space-x-3">
+            <button
+                mat-stroked-button
+                (click)="closeModal()"
+                class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                Annuler
+            </button>
+            <button
+                mat-raised-button
+                (click)="updateConfig()"
+                [disabled]="configForm.invalid || isLoading"
+                class="px-8 py-2 bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-lg hover:from-violet-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50">
+                <div class="flex items-center space-x-2">
+                    <mat-icon *ngIf="!isLoading">save</mat-icon>
+                    <mat-icon *ngIf="isLoading" class="animate-spin">refresh</mat-icon>
+                    <span>{{ isLoading ? 'Mise à jour...' : 'Mettre à jour' }}</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,190 @@
+<div class="dashboard-container p-4 bg-gray-50 min-h-screen">
+    <div class="w-full mx-auto">
+
+        <!-- Search and Filter Bar -->
+        <div class="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-lg shadow-sm mb-6">
+            <!-- Search Bar -->
+            <div class="flex-1 relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <input
+                    type="text"
+                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    placeholder="Rechercher un produit ou restaurant..."
+                    [(ngModel)]="searchTerm"
+                    (input)="onSearchChange()"
+                    [disabled]="payoutSummariesResource.isLoading()"
+                >
+            </div>
+
+            <!-- Status Filter -->
+            <div class="relative w-full rounded-full md:w-48">
+                <select
+                    class="w-full px-4 py-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white appearance-none cursor-pointer transition-all duration-200"
+                    [(ngModel)]="statusFilter"
+                    (change)="onFilterChange()"
+                    [disabled]="payoutSummariesResource.isLoading()"
+                >
+                    <option value="all">Tous les statuts</option>
+                    <option value="paid">Approuvé</option>
+                    <option value="pending">En attente</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        @if (payoutSummariesResource.isLoading()) {
+            <div class="flex flex-col items-center justify-center py-16 bg-white rounded-lg shadow-sm">
+                <mat-progress-spinner diameter="60" mode="indeterminate"></mat-progress-spinner>
+                <p class="mt-4 text-lg font-medium text-gray-600">Chargement des données...</p>
+                <p class="text-sm text-gray-500">Veuillez patienter</p>
+            </div>
+        } @else if (hasResourceError()) {
+            <!-- Error State -->
+            <div class="bg-red-50 border border-red-200 rounded-lg p-8 text-center">
+                <div class="flex flex-col items-center">
+                    <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                        <mat-icon class="text-red-600 text-3xl">error_outline</mat-icon>
+                    </div>
+                    <h3 class="text-lg font-semibold text-red-800 mb-2">Erreur de chargement</h3>
+                    <p class="text-red-600 mb-4">
+                        Impossible de charger les données des restaurants.
+                    </p>
+                    <button
+                        class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200"
+                        (click)="onRefresh()"
+                    >
+                        <mat-icon class="mr-2">refresh</mat-icon>
+                        Réessayer
+                    </button>
+                </div>
+            </div>
+        } @else {
+            <!-- Restaurant List -->
+            <div class="space-y-3">
+                @for (restaurant of paginatedData(); track trackByPayoutId($index, restaurant)) {
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200">
+                        <div class="p-4">
+                            <div class="flex items-center justify-between">
+                                <!-- Left Section: Restaurant Info -->
+                                <div class="flex items-center space-x-3">
+                                    <!-- Restaurant Avatar -->
+                                    <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                                        <mat-icon class="text-gray-600">restaurant</mat-icon>
+                                    </div>
+
+                                    <!-- Restaurant Details -->
+                                    <div>
+                                        <h3 class="font-semibold text-gray-900 text-lg">{{ restaurant.restaurantName }}</h3>
+                                        <div class="flex items-center space-x-4 text-sm text-gray-600 mt-1">
+                                            <span>Revenue • {{ restaurant.totalRevenueToPay | currency:'EUR':'symbol':'1.2-2' }}</span>
+                                            <span>Commission • {{ restaurant.totalCommission | currency:'EUR':'symbol':'1.2-2' }}</span>
+                                            @if (restaurant.payoutDate) {
+                                                <span>Créé le {{ restaurant.payoutDate | date:'dd/MM/yyyy' }}</span>
+                                            } @else {
+                                                <span>Date de paiement non définie</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Section: Status and Actions -->
+                                <div class="flex items-center space-x-3">
+                                    <!-- Status Badge -->
+                                    @switch (restaurant.paid) {
+                                        @case (true) {
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                <mat-icon class="w-4 h-4 mr-1">check_circle</mat-icon>
+                                                Approuvé
+                                            </span>
+                                        }
+                                        @case (false) {
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                                <mat-icon class="w-4 h-4 mr-1">schedule</mat-icon>
+                                                En attente
+                                            </span>
+                                        }
+                                    }
+
+                                    <!-- Action Buttons -->
+                                    <div class="flex items-center space-x-2">
+                                        @if (!restaurant.paid) {
+                                            <!-- Approve Button -->
+                                            <button
+                                                mat-icon-button
+                                                class="text-green-600 hover:bg-green-50 relative"
+                                                matTooltip="Approuver"
+                                                (click)="onApprovePayout(restaurant)"
+                                                [disabled]="isActionLoading(restaurant.id, 'approve')"
+                                            >
+                                                @if (isActionLoading(restaurant.id, 'approve')) {
+                                                    <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
+                                                } @else {
+                                                    <mat-icon>check</mat-icon>
+                                                }
+                                            </button>
+
+                                            <!-- Reject Button -->
+                                            <button
+                                                mat-icon-button
+                                                class="text-red-600 hover:bg-red-50 relative"
+                                                matTooltip="Rejeter"
+                                                [disabled]="isActionLoading(restaurant.id, 'reject')"
+                                            >
+                                                @if (isActionLoading(restaurant.id, 'reject')) {
+                                                    <mat-progress-spinner diameter="20" mode="indeterminate"></mat-progress-spinner>
+                                                } @else {
+                                                    <mat-icon>close</mat-icon>
+                                                }
+                                            </button>
+                                        }
+
+                                        <!-- View Details Button -->
+                                        <button
+                                            mat-icon-button
+                                            class="text-gray-600 hover:bg-gray-50"
+                                            matTooltip="Voir les détails"
+                                        >
+                                            <mat-icon>visibility</mat-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Empty State -->
+                @if (filteredData().length === 0) {
+                    <div class="text-center py-12 bg-white rounded-lg shadow-sm">
+                        <div class="flex flex-col items-center">
+                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                <mat-icon class="text-gray-400 text-3xl">search_off</mat-icon>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun résultat trouvé</h3>
+                            <p class="text-gray-600">Essayez de modifier vos critères de recherche</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (filteredData().length > 0) {
+                <div class="mt-6 bg-white rounded-lg shadow-sm">
+                    <mat-paginator
+                        [length]="filteredData().length"
+                        [pageSize]="pageSize()"
+                        [pageSizeOptions]="pageSizeOptions"
+                        [pageIndex]="currentPage()"
+                        (page)="onPageChange($event)"
+                        showFirstLastButtons
+                        class="border-0">
+                    </mat-paginator>
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,63 @@
+<div class="p-6 bg-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto bg-white shadow-lg rounded-xl p-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h2 class="text-3xl font-bold text-[#441406]">Types d’investissement</h2>
+                <p class="text-lg text-[#5CAC0E]">Définitions des types d’investissement et leurs champs personnalisés</p>
+            </div>
+            <button
+                (click)="openModalAddType()"
+                class="flex items-center bg-[#FF680D] gap-2 px-6 py-3 border rounded-lg text-sm font-medium text-white hover:bg-[#e15a00] transition duration-300 ease-in-out"
+            >
+                <mat-icon fontIcon="add" class="text-lg text-white"></mat-icon>
+                Nouveau Type
+            </button>
+        </div>
+
+        <!-- Table -->
+        @if (investmentTypes().length > 0) {
+
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+                <table class="min-w-full divide-y divide-gray-200 bg-white text-sm">
+                    <thead class="bg-gray-50 text-gray-600 font-semibold">
+                    <tr>
+                        <th class="px-6 py-4 text-left">Type</th>
+                        <th class="px-6 py-4 text-left">Description</th>
+                        <th class="px-6 py-4 text-left">Champs</th>
+
+                        <th class="px-6 py-4 text-left">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-gray-700">
+                        @for (item of investmentTypes(); track item.id) {
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 font-bold text-[#441406] whitespace-nowrap">
+                                    {{ item.name }}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    {{ item.processorClassName || '–' }}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-700">
+                                    {{ Object.keys(item.fields).length }}
+                                </td>
+
+                                <td class="px-6 py-4">
+                                    <button
+                                        (click)="onConfigure(item)"
+                                        class="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-indigo-600 hover:text-indigo-800 transition"
+                                    >
+                                        <mat-icon fontIcon="settings" class="text-base"></mat-icon>
+                                        Configurer
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        } @else {
+            <p class="text-sm text-gray-400 mt-6">Aucun type d’investissement trouvé.</p>
+        }
+    </div>
+</div>

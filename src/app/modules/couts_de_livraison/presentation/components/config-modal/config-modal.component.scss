@@ -1,0 +1,23 @@
+:host {
+    display: block;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+mat-form-field {
+    --mdc-filled-text-field-container-color: white;
+    --mdc-outlined-text-field-outline-color: #d1d5db;
+}
+
+.mat-mdc-form-field-focus-overlay {
+    background-color: transparent;
+}

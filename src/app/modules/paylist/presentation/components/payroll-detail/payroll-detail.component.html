@@ -1,0 +1,429 @@
+<!-- payroll-detail.component.html -->
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 h-full overflow-hidden">
+    @if (document()) {
+        <!-- Header -->
+        <div [class]="entityType() === 'employees' ? 'bg-gradient-to-r from-green-50 to-emerald-50' : 'bg-gradient-to-r from-orange-50 to-amber-50'"
+             class="px-6 py-4 border-b border-gray-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-900 mb-1">
+                        <mat-icon [class]="entityType() === 'employees' ? 'text-green-600' : 'text-orange-600'"
+                                  class="align-middle mr-2">{{ entityIcon() }}</mat-icon>
+                        {{ entityTitle() }}
+                    </h2>
+                    <p class="text-sm text-gray-600">{{ formattedData()?.deliveryPersonName }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-gray-500">Référence</p>
+                    <p class="font-mono text-sm font-medium text-gray-900">{{ formattedData()?.referenceNumber }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-auto">
+            <div class="p-6 space-y-6">
+                <!-- Company Info & Period -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-4 border-b border-gray-100">
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">Entreprise</h3>
+                        <div class="text-sm text-gray-600 space-y-1">
+                            <p class="font-medium">DelivRy Solutions</p>
+                            <p>123 Rue de la Livraison</p>
+                            <p>75001 Paris, France</p>
+                            <p>SIRET: 123 456 789 00012</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">
+                            {{ entityType() === 'employees' ? 'Période de paie' : 'Période de facturation' }}
+                        </h3>
+                        <div class="text-sm text-gray-600 space-y-1">
+                            <p><span class="font-medium">Du:</span> {{ formattedData()?.periodStartFormatted }}</p>
+                            <p><span class="font-medium">Au:</span> {{ formattedData()?.periodEndFormatted }}</p>
+                            <p><span class="font-medium">Émis le:</span> {{ formattedData()?.issueDate }}</p>
+                            <p><span class="font-medium">Statut:</span>
+                                <span [class]="formattedData()?.payoutStatus === 'Payé' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'"
+                                      class="inline-flex px-2 py-1 text-xs rounded-full ml-1">
+                                    {{ formattedData()?.payoutStatus || 'Payé' }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee/Restaurant Information -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <mat-icon class="mr-2 text-blue-600 text-lg">{{ entityPersonIcon() }}</mat-icon>
+                        {{ entityType() === 'employees' ? 'Informations Employé' : 'Informations Restaurant' }}
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p class="text-gray-600">
+                                {{ entityType() === 'employees' ? 'Nom complet' : 'Nom du restaurant' }}
+                            </p>
+                            <p class="font-medium text-gray-900">{{ formattedData()?.deliveryPersonName }}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600">Type</p>
+                            <p class="font-medium text-gray-900">{{ entityJobTitle() }}</p>
+                        </div>
+                        @if (entityType() === 'restaurants' && formattedData()?.commissionRate) {
+                            <div>
+                                <p class="text-gray-600">Taux de commission</p>
+                                <p class="font-medium text-orange-600">{{ formattedData()?.commissionRate }}%</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div [class]="entityType() === 'employees' ? 'bg-blue-50' : 'bg-orange-50'"
+                     class="rounded-lg p-4">
+                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <mat-icon [class]="entityType() === 'employees' ? 'text-blue-600' : 'text-orange-600'"
+                                  class="mr-2 text-lg">{{ statisticsIcon() }}</mat-icon>
+                        {{ statisticsTitle() }}
+                    </h3>
+
+                    @if (entityType() === 'employees') {
+                        <!-- Employee Statistics -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-2xl font-bold text-blue-600">{{ formattedData()?.totalDeliveries }}</p>
+                                <p class="text-xs text-gray-600">Livraisons totales</p>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-lg font-semibold text-green-600">{{ formattedData()?.averagePerDelivery | number:'1.2-2' }} €</p>
+                                <p class="text-xs text-gray-600">Moyenne par livraison</p>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-lg font-semibold text-yellow-600">+{{ formattedData()?.bonus | number:'1.2-2' }} €</p>
+                                <p class="text-xs text-gray-600">Primes</p>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-lg font-semibold text-red-600">-{{ formattedData()?.deductions | number:'1.2-2' }} €</p>
+                                <p class="text-xs text-gray-600">Pénalités</p>
+                            </div>
+                        </div>
+                    } @else {
+                        <!-- Restaurant Statistics -->
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-2xl font-bold text-orange-600">{{ formattedData()?.totalDeliveries }}</p>
+                                <p class="text-xs text-gray-600">Commandes traitées</p>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-lg font-semibold text-green-600">{{ formattedData()?.totalRevenue | number:'1.2-2' }} €</p>
+                                <p class="text-xs text-gray-600">Chiffre d'affaires</p>
+                            </div>
+                            <div class="text-center p-3 bg-white rounded-lg">
+                                <p class="text-lg font-semibold text-blue-600">{{ formattedData()?.averagePerOrder | number:'1.2-2' }} €</p>
+                                <p class="text-xs text-gray-600">Panier moyen</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Payment Details -->
+                <div>
+                    <h3 class="font-semibold text-gray-900 mb-4 flex items-center">
+                        <mat-icon class="mr-2 text-green-600 text-lg">payments</mat-icon>
+                        {{ entityType() === 'employees' ? 'Détail des Rémunérations' : 'Détail des Commissions' }}
+                    </h3>
+
+                    <div class="space-y-2">
+                        @if (entityType() === 'employees') {
+                            <!-- Employee Payment Details -->
+                                <!-- Base Payout -->
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                <div class="flex items-center">
+                                    <div class="w-2 h-2 bg-blue-500 rounded-full mr-3"></div>
+                                    <span class="text-gray-700">
+                                        Paiement base livraisons ({{ formattedData()?.totalDeliveries }} × tarif)
+                                    </span>
+                                </div>
+                                <span class="font-medium text-gray-900">{{ formattedData()?.totalPayout | number:'1.2-2' }} €</span>
+                            </div>
+
+                            <!-- Bonus -->
+                            @if (formattedData()?.bonus > 0) {
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
+                                        <span class="text-gray-700">Primes et bonus</span>
+                                    </div>
+                                    <span class="font-medium text-green-600">+{{ formattedData()?.bonus | number:'1.2-2' }} €</span>
+                                </div>
+                            }
+
+                            <!-- Gross Total -->
+                            <div class="flex justify-between items-center py-3 bg-gray-50 rounded-lg px-3 font-medium">
+                                <span class="text-gray-900">Rémunération brute</span>
+                                <span class="text-gray-900">{{ formattedData()?.grossPayout | number:'1.2-2' }} €</span>
+                            </div>
+
+                            <!-- Penalties -->
+                            @if (formattedData()?.penalty < 0) {
+                                <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 bg-red-500 rounded-full mr-3"></div>
+                                        <span class="text-gray-700">Pénalités et retenues</span>
+                                    </div>
+                                    <span class="font-medium text-red-600">{{ formattedData()?.penalty | number:'1.2-2' }} €</span>
+                                </div>
+                            }
+
+                            <!-- Net Total -->
+                            <div class="flex justify-between items-center py-4 bg-green-50 rounded-lg px-4 border-2 border-green-200">
+                                <span class="text-lg font-semibold text-green-900">Paiement net final</span>
+                                <span class="text-xl font-bold text-green-600">{{ formattedData()?.netPayout | number:'1.2-2' }} €</span>
+                            </div>
+                        } @else {
+                            <!-- Restaurant Payment Details -->
+                                <!-- Revenue -->
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                <div class="flex items-center">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full mr-3"></div>
+                                    <span class="text-gray-700">
+                                        Chiffre d'affaires ({{ formattedData()?.totalDeliveries }} commandes)
+                                    </span>
+                                </div>
+                                <span class="font-medium text-green-600">{{ formattedData()?.totalRevenue | number:'1.2-2' }} €</span>
+                            </div>
+
+                            <!-- Commission -->
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                <div class="flex items-center">
+                                    <div class="w-2 h-2 bg-orange-500 rounded-full mr-3"></div>
+                                    <span class="text-gray-700">
+                                        Commission plateforme ({{ formattedData()?.commissionRate }}%)
+                                    </span>
+                                </div>
+                                <span class="font-medium text-orange-600">-{{ formattedData()?.totalCommission | number:'1.2-2' }} €</span>
+                            </div>
+
+                            <!-- Net Amount -->
+                            <div [class]="formattedData()?.netAmount >= 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'"
+                                 class="flex justify-between items-center py-4 rounded-lg px-4 border-2">
+                                <span class="text-lg font-semibold"
+                                      [class]="formattedData()?.netAmount >= 0 ? 'text-green-900' : 'text-red-900'">
+                                    {{ formattedData()?.netAmount >= 0 ? 'Montant à recevoir' : 'Montant dû à la plateforme' }}
+                                </span>
+                                <span class="text-xl font-bold"
+                                      [class]="formattedData()?.netAmount >= 0 ? 'text-green-600' : 'text-red-600'">
+                                    {{ formattedData()?.netAmount | number:'1.2-2' }} €
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Legal Notice -->
+                <div class="bg-gray-50 rounded-lg p-4 text-xs text-gray-600">
+                    <h4 class="font-medium text-gray-900 mb-2">Notes légales</h4>
+                    <ul class="space-y-1 list-disc list-inside">
+                        @if (entityType() === 'employees') {
+                            <li>Cette fiche de paie est générée automatiquement pour la période indiquée</li>
+                            <li>Les montants sont calculés selon les tarifs en vigueur</li>
+                            <li>Ce document fait foi pour le paiement des prestations de livraison</li>
+                        } @else {
+                            <li>Cette fiche de commission est générée automatiquement pour la période indiquée</li>
+                            <li>Les montants sont calculés selon les tarifs de commission en vigueur</li>
+                            <li>Ce document fait foi pour le calcul des commissions restaurant</li>
+                        }
+                        <li>Conservation obligatoire : ce document doit être conservé pendant 5 ans</li>
+                    </ul>
+                </div>
+
+                <!-- Electronic Signature Section -->
+                <div class="border-t border-gray-200 pt-6">
+                    <!-- Signature Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <h4 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <mat-icon class="mr-2 text-blue-600">draw</mat-icon>
+                            Signature Électronique
+                        </h4>
+
+                        <div class="flex gap-2">
+                            @if (!signaturesLocked()) {
+                                <button
+                                    (click)="toggleSigningMode()"
+                                    [class]="isSigningMode() ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-blue-100 text-blue-700 border-blue-200'"
+                                    class="flex items-center gap-2 px-3 py-1 border rounded-lg text-sm font-medium transition-colors">
+                                    <mat-icon class="text-sm">{{ isSigningMode() ? 'visibility_off' : 'edit' }}</mat-icon>
+                                    {{ isSigningMode() ? 'Masquer' : 'Signer' }}
+                                </button>
+
+                                @if (isSigningMode()) {
+                                    <button
+                                        (click)="clearSignature()"
+                                        class="flex items-center gap-2 px-3 py-1 border border-red-200 bg-red-50 text-red-700 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors">
+                                        <mat-icon class="text-sm">clear</mat-icon>
+                                        Effacer
+                                    </button>
+                                }
+                            }
+
+                            @if (hasSignature() && !signaturesLocked()) {
+                                <button
+                                    (click)="lockSignature()"
+                                    class="flex items-center gap-2 px-3 py-1 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                                    <mat-icon class="text-sm">lock</mat-icon>
+                                    Verrouiller
+                                </button>
+                            }
+
+                            @if (signaturesLocked()) {
+                                <div class="flex items-center gap-2 px-3 py-1 bg-green-100 text-green-700 border border-green-200 rounded-lg text-sm font-medium">
+                                    <mat-icon class="text-sm">verified</mat-icon>
+                                    Signature verrouillée
+                                </div>
+                                <button
+                                    (click)="unlockSignature()"
+                                    class="flex items-center gap-2 px-3 py-1 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+                                    <mat-icon class="text-sm">lock_open</mat-icon>
+                                    Déverrouiller
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Signature Status -->
+                    <div class="mb-4 p-3 rounded-lg"
+                         [class]="hasSignature() ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'">
+                        <div class="flex items-center gap-2">
+                            <mat-icon [class]="hasSignature() ? 'text-green-600' : 'text-yellow-600'">
+                                {{ hasSignature() ? 'check_circle' : 'pending' }}
+                            </mat-icon>
+                            <span class="text-sm font-medium" [class]="hasSignature() ? 'text-green-800' : 'text-yellow-800'">
+                                @if (hasSignature()) {
+                                    Document signé par le financier
+                                } @else {
+                                    En attente de signature du financier
+                                }
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Single Signature Pad -->
+                    @if (isSigningMode() || hasSignature()) {
+                        <div class="max-w-md mx-auto">
+                            <!-- Financier Signature -->
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <h5 class="font-medium text-gray-900">Signature du financier</h5>
+                                    @if (hasSignature()) {
+                                        <div class="flex items-center gap-1 text-green-600">
+                                            <mat-icon class="text-sm">check_circle</mat-icon>
+                                            <span class="text-xs">Signé</span>
+                                        </div>
+                                    }
+                                </div>
+
+                                @if (isSigningMode() || hasSignature()) {
+                                    <app-signature-pad
+                                        [label]="'Signature financier'"
+                                        [width]="400"
+                                        [height]="150"
+                                        [disabled]="signaturesLocked()"
+                                        [initialSignature]="financierSignature()"
+                                        (signatureChange)="onFinancierSignatureChange($event)">
+                                    </app-signature-pad>
+                                } @else {
+                                    <div class="h-[150px] border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
+                                        <div class="text-center text-gray-500">
+                                            <mat-icon class="text-2xl mb-2">gesture</mat-icon>
+                                            <p class="text-sm">Cliquez sur "Signer" pour apposer votre signature</p>
+                                        </div>
+                                    </div>
+                                }
+
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500 border-t border-gray-300 pt-2 mt-2">
+                                        Date et signature du financier
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    } @else {
+                        <!-- Traditional signature line when not in signing mode -->
+                        <div class="max-w-md mx-auto">
+                            <div>
+                                <p class="text-sm font-medium text-gray-900 mb-1">Signature du financier</p>
+                                <div class="h-16 border-b border-gray-300 mb-2"></div>
+                                <p class="text-xs text-gray-500 text-center">Date et signature</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Updated Actions Footer -->
+        <div class="border-t border-gray-100 px-6 py-4 bg-gray-50">
+            <div class="flex justify-between items-center">
+                <!-- Signature info -->
+                <div class="text-sm text-gray-600">
+                    @if (hasSignature()) {
+                        @if (signaturesLocked()) {
+                            <div class="flex items-center gap-2 text-green-600">
+                                <mat-icon class="text-sm">verified</mat-icon>
+                                <span>Document signé et verrouillé</span>
+                            </div>
+                        } @else {
+                            <div class="flex items-center gap-2 text-orange-600">
+                                <mat-icon class="text-sm">warning</mat-icon>
+                                <span>Signature complète - Verrouiller pour finaliser</span>
+                            </div>
+                        }
+                    } @else {
+                        <div class="flex items-center gap-2">
+                            <mat-icon class="text-sm">info</mat-icon>
+                            <span>Signature électronique en attente</span>
+                        </div>
+                    }
+                </div>
+
+                <!-- Action buttons -->
+                <div class="flex gap-3">
+                    <button
+                        (click)="printPayslip()"
+                        class="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                        <mat-icon class="text-gray-600">print</mat-icon>
+                        <span class="text-sm font-medium text-gray-700">Imprimer</span>
+                    </button>
+
+                    @if (hasSignature() && signaturesLocked()) {
+                        <button
+                            (click)="downloadSignedPDF()"
+                            class="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                            <mat-icon>verified</mat-icon>
+                            <span class="text-sm font-medium">PDF Signé</span>
+                        </button>
+                    } @else {
+                        <button
+                            (click)="downloadSignedPDF()"
+                            class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                            <mat-icon>download</mat-icon>
+                            <span class="text-sm font-medium">Télécharger PDF</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+    } @else {
+        <!-- Empty State -->
+        <div class="flex items-center justify-center h-full text-gray-500">
+            <div class="text-center py-12">
+                <div class="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                    <mat-icon class="text-2xl text-gray-400">{{ entityIcon() }}</mat-icon>
+                </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Aucune fiche sélectionnée</h3>
+                <p class="text-sm text-gray-500 mb-1">{{ emptyStateMessage() }}</p>
+                <p class="text-xs text-gray-400">Les données des 30 derniers jours seront affichées</p>
+            </div>
+        </div>
+    }
+</div>

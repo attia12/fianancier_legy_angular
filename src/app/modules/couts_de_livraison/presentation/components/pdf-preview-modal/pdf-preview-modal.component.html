@@ -1,0 +1,67 @@
+<div class="pdf-modal-container">
+    <!-- Header -->
+    <mat-toolbar class="bg-white border-b border-gray-200 flex justify-between items-center px-6 py-4">
+        <div class="flex items-center">
+            <mat-icon class="text-red-600 mr-2">picture_as_pdf</mat-icon>
+            <h2 class="text-lg font-semibold text-gray-900">Aperçu du Rapport PDF</h2>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button
+                mat-icon-button
+                class="text-gray-600 hover:text-gray-800"
+                (click)="downloadPdf()"
+                matTooltip="Télécharger le PDF">
+                <mat-icon>download</mat-icon>
+            </button>
+            <button
+                mat-icon-button
+                class="text-gray-600 hover:text-gray-800"
+                (click)="printPdf()"
+                matTooltip="Imprimer le PDF">
+                <mat-icon>print</mat-icon>
+            </button>
+            <button
+                mat-icon-button
+                class="text-gray-600 hover:text-gray-800"
+                (click)="closeModal()"
+                matTooltip="Fermer">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+    </mat-toolbar>
+
+    <!-- PDF Viewer -->
+    <div class="pdf-viewer-container flex-1 bg-gray-100 p-4">
+        <div class="bg-white rounded-lg shadow-lg h-full">
+            <iframe
+                [src]="safePdfUrl"
+                class="w-full h-full rounded-lg border-0"
+                style="min-height: 600px;">
+            </iframe>
+        </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <mat-dialog-actions class="bg-white border-t border-gray-200 px-6 py-4 flex justify-end space-x-3">
+        <button
+            mat-stroked-button
+            class="border-gray-300 text-gray-700 hover:bg-gray-50"
+            (click)="downloadPdf()">
+            <mat-icon class="mr-2">download</mat-icon>
+            Télécharger
+        </button>
+        <button
+            mat-raised-button
+            class="bg-blue-600 text-white hover:bg-blue-700"
+            (click)="printPdf()">
+            <mat-icon class="mr-2">print</mat-icon>
+            Imprimer
+        </button>
+        <button
+            mat-button
+            class="text-gray-600 hover:text-gray-800"
+            (click)="closeModal()">
+            Fermer
+        </button>
+    </mat-dialog-actions>
+</div>
